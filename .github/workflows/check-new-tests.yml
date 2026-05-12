@@ -1,0 +1,27 @@
+name: Check new nodes/credentials have tests
+
+on:
+  pull_request:
+    branches:
+      - '**'
+      - '!release/*'
+
+jobs:
+  check-new-tests:
+    name: New nodes/credentials must ship with tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.1.1
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          fetch-depth: 0
+
+      - name: Fetch base branch
+        run: git fetch --no-tags --depth=1 origin "${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+
+      - name: Run guardrail
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: node scripts/check-new-nodes-have-tests.mjs
