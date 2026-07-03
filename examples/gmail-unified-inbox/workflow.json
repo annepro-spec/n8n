@@ -1,0 +1,333 @@
+{
+  "name": "Gmail — Boîte de réception unifiée (3 comptes)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Boîte de réception unifiée (3 comptes Gmail)\n\n1. Crée 3 credentials **Gmail OAuth2**, une par boîte, et associe-les aux 3 nœuds Gmail.\n2. Active le workflow.\n3. Appelle le webhook :\n   `GET /webhook/unified-inbox?q=is:unread&limit=25`\n\nParamètres :\n- **q** : syntaxe de recherche Gmail (défaut : `newer_than:7d`)\n- **limit** : nb de messages *par compte* (défaut : 25)\n\nRéponse : liste fusionnée des 3 boîtes, triée du plus récent au plus ancien, chaque message portant un champ `account`.",
+        "height": 320,
+        "width": 380,
+        "color": 4
+      },
+      "id": "21901300-9f91-4cde-9682-1b989238c7ec",
+      "name": "Notice",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "unified-inbox",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "91205738-1ac2-4065-8c52-fc6b58206a9e",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        460
+      ],
+      "webhookId": "b5c74903-51cb-4a12-9ee1-87174eeec741"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": "={{ Number($('Webhook').first().json.query.limit) || 25 }}",
+        "simple": true,
+        "filters": {
+          "q": "={{ $('Webhook').first().json.query.q || 'newer_than:7d' }}",
+          "readStatus": "both"
+        }
+      },
+      "id": "aa125f22-1012-4538-8b4a-12900d230eff",
+      "name": "Gmail — Pro 1",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        520,
+        220
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "Gmail Pro 1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": "={{ Number($('Webhook').first().json.query.limit) || 25 }}",
+        "simple": true,
+        "filters": {
+          "q": "={{ $('Webhook').first().json.query.q || 'newer_than:7d' }}",
+          "readStatus": "both"
+        }
+      },
+      "id": "3dd5d9b1-1250-4b85-84dd-0093919c8f34",
+      "name": "Gmail — Pro 2",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        520,
+        460
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "Gmail Pro 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": "={{ Number($('Webhook').first().json.query.limit) || 25 }}",
+        "simple": true,
+        "filters": {
+          "q": "={{ $('Webhook').first().json.query.q || 'newer_than:7d' }}",
+          "readStatus": "both"
+        }
+      },
+      "id": "1bacf527-1ab4-457e-83ef-b3400966b386",
+      "name": "Gmail — Perso",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        520,
+        700
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "Gmail Perso"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "36015865-70a8-4310-99a0-628158c2de31",
+              "name": "account",
+              "value": "pro-1",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1f624222-b747-4c8c-9101-3c305e522fc8",
+      "name": "Tag Pro 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1edd1930-a2e3-430f-b16b-db1124534399",
+              "name": "account",
+              "value": "pro-2",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d8840ebf-0594-47a6-8789-5ca8f0fcc123",
+      "name": "Tag Pro 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ea0af2e0-12cd-4ebc-854c-1ee2b4c42b29",
+              "name": "account",
+              "value": "perso",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a405c55a-9759-4813-adde-0c163f1a49be",
+      "name": "Tag Perso",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fusionne les messages des 3 boîtes et trie du plus récent au plus ancien.\n// internalDate = timestamp en millisecondes (chaîne) renvoyé par Gmail.\nconst items = $input.all();\nitems.sort((a, b) => Number(b.json.internalDate || 0) - Number(a.json.internalDate || 0));\nreturn items;"
+      },
+      "id": "c8a2cd09-64f3-4d16-b514-039794cd38fa",
+      "name": "Fusion + tri par date",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "id": "641354b0-2054-45b2-a1a9-064a22a020d2",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        460
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Gmail — Pro 1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gmail — Pro 2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gmail — Perso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail — Pro 1": {
+      "main": [
+        [
+          {
+            "node": "Tag Pro 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail — Pro 2": {
+      "main": [
+        [
+          {
+            "node": "Tag Pro 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail — Perso": {
+      "main": [
+        [
+          {
+            "node": "Tag Perso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Pro 1": {
+      "main": [
+        [
+          {
+            "node": "Fusion + tri par date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Pro 2": {
+      "main": [
+        [
+          {
+            "node": "Fusion + tri par date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Perso": {
+      "main": [
+        [
+          {
+            "node": "Fusion + tri par date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fusion + tri par date": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
